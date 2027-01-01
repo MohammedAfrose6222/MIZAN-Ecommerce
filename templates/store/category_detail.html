@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load mizan_tags %}
+{% block title %}{{ category.name }} — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <a href="{% url 'store:product_list' %}">Products</a>
+      <span>/</span>
+      <span>{{ category.name }}</span>
+    </nav>
+    <h1 class="page-title">{{ category.name }}</h1>
+    {% if category.description %}<p class="page-desc">{{ category.description }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="catalog-layout">
+      <aside class="filter-panel" aria-label="Category filters">
+        <div class="filter-group">
+          <h2 class="filter-title">Categories</h2>
+          <ul class="filter-cat-list">
+            <li><a href="{% url 'store:product_list' %}">All Products</a></li>
+            {% for cat in categories %}
+              <li>
+                <a href="{{ cat.get_absolute_url }}" class="{% if cat.pk == category.pk %}active{% endif %}">
+                  {{ cat.name }} <span>{{ cat.num_products }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <form method="get">
+          <input type="hidden" name="sort" value="{{ sort }}" />
+          <div class="filter-group">
+            <h2 class="filter-title">Price ({{ currency_symbol }})</h2>
+            <div class="form-grid" style="gap:8px;">
+              <input type="number" min="0" step="100" name="min_price" value="{{ min_price }}" placeholder="Min" class="form-input" aria-label="Minimum price" />
+              <input type="number" min="0" step="100" name="max_price" value="{{ max_price }}" placeholder="Max" class="form-input" aria-label="Maximum price" />
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="checkbox-row">
+              <input type="checkbox" name="in_stock" value="1" class="form-checkbox" {% if in_stock %}checked{% endif %} />
+              In stock only
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm btn-block">Apply</button>
+        </form>
+      </aside>
+
+      <div>
+        <div class="catalog-toolbar">
+          <p class="results-count">Showing <strong>{{ products|length }}</strong> of <strong>{{ total_results }}</strong> products in {{ category.name }}</p>
+          <form method="get" class="sort-form">
+            {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}" />{% endif %}
+            {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}" />{% endif %}
+            {% if in_stock %}<input type="hidden" name="in_stock" value="1" />{% endif %}
+            <label for="catSortSelect" class="form-label" style="margin:0;">Sort by</label>
+            <select id="catSortSelect" name="sort" class="form-select" style="width:auto;padding:7px 10px;" onchange="this.form.submit()">
+              <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+              <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+              <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top Rated</option>
+              <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+              <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            </select>
+          </form>
+        </div>
+
+        {% if products %}
+          <div class="product-grid product-grid-3">
+            {% for product in products %}
+              {% include "includes/product_card.html" with product=product %}
+            {% endfor %}
+          </div>
+          {% include "includes/pagination.html" %}
+        {% else %}
+          <div class="empty-state">
+            <h2>No Products Found</h2>
+            <p>No items in {{ category.name }} match the selected filters.</p>
+            <a href="{{ category.get_absolute_url }}" class="btn btn-primary">Reset Filters</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

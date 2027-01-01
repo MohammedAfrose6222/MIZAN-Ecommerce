@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load mizan_tags %}
+{% block title %}Search{% if query %}: {{ query }}{% endif %} — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <span>Search</span>
+    </nav>
+    <h1 class="page-title">{% if query %}Search results for “{{ query }}”{% else %}Search Products{% endif %}</h1>
+    <form action="{% url 'store:search' %}" method="get" style="display:flex;gap:8px;max-width:520px;margin-top:14px;">
+      <label for="searchPageInput" class="sr-only">Search query</label>
+      <input type="search" id="searchPageInput" name="q" value="{{ query }}" placeholder="Search shirts, phones, laptops, shoes..." class="form-input" />
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if query %}
+      <div class="catalog-toolbar">
+        <p class="results-count">Found <strong>{{ total_results }}</strong> matching product{{ total_results|pluralize }}</p>
+        <form method="get" class="sort-form">
+          <input type="hidden" name="q" value="{{ query }}" />
+          <label for="searchSort" class="form-label" style="margin:0;">Sort by</label>
+          <select id="searchSort" name="sort" class="form-select" style="width:auto;padding:7px 10px;" onchange="this.form.submit()">
+            <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Relevance</option>
+            <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top Rated</option>
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </form>
+      </div>
+
+      {% if products %}
+        <div class="product-grid">
+          {% for product in products %}
+            {% include "includes/product_card.html" with product=product %}
+          {% endfor %}
+        </div>
+        {% include "includes/pagination.html" %}
+      {% else %}
+        <div class="empty-state">
+          <h2>No results for “{{ query }}”</h2>
+          <p>Try searching with simpler keywords like “shirt”, “watch”, “laptop”, or “shoes”.</p>
+          <a href="{% url 'store:product_list' %}" class="btn btn-primary">Browse All Products</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <h2>Start Searching</h2>
+        <p>Type a product name, category, or keyword above, or jump straight to a popular category.</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a href="{% url 'store:search' %}?q=Shirt" class="btn btn-secondary btn-sm">Shirts</a>
+          <a href="{% url 'store:search' %}?q=Watch" class="btn btn-secondary btn-sm">Watches</a>
+          <a href="{% url 'store:search' %}?q=Laptop" class="btn btn-secondary btn-sm">Laptops</a>
+          <a href="{% url 'store:search' %}?q=Sneakers" class="btn btn-secondary btn-sm">Sneakers</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

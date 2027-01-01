@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <span>Privacy Policy</span>
+    </nav>
+    <h1 class="page-title">Privacy Policy</h1>
+    <p class="page-desc">Last updated: December 2026</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="prose">
+      <h2>1. Information We Collect</h2>
+      <p>When you create an account, place an order, subscribe to our newsletter, or contact our concierge, MIZAN collects only the information necessary to fulfill your request—such as your name, email address, mobile number, and shipping address.</p>
+
+      <h2>2. How We Use Your Data</h2>
+      <ul>
+        <li>To authenticate your account securely using hashed passwords.</li>
+        <li>To process, confirm, and deliver your orders accurately.</li>
+        <li>To maintain your personal order history and saved shipping addresses.</li>
+        <li>To respond to customer service inquiries and send newsletter updates if you opted in.</li>
+      </ul>
+
+      <h2>3. Payment Security</h2>
+      <p>This demonstration storefront processes orders using <strong>Cash on Delivery (COD)</strong> by default. No credit card, debit card, or banking credentials are collected or stored on our servers.</p>
+
+      <h2>4. Cookies &amp; Session Management</h2>
+      <p>We use essential HTTP-only session cookies solely to preserve your login state, CSRF protection, wishlist, and guest shopping cart. We do not sell or share your personal information with third-party advertisers.</p>
+
+      <h2>5. Your Rights &amp; Contact</h2>
+      <p>You may review and update your personal details and saved addresses at any time from your profile page. For questions regarding this policy, contact us at <a href="mailto:{{ support_email }}" class="text-link">{{ support_email }}</a>.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

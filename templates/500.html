@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Server Error — MIZAN{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="empty-state" style="max-width:560px;margin:0 auto;">
+      <p style="font-size:3rem;font-weight:800;color:var(--maroon);margin-bottom:6px;">500</p>
+      <h1>Something Went Wrong</h1>
+      <p>We hit an unexpected server error. Please try refreshing or return to the homepage.</p>
+      <a href="{% url 'store:home' %}" class="btn btn-primary">Go to Homepage</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

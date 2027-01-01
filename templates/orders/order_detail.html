@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load mizan_tags %}
+{% block title %}Order {{ order.order_number }} — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;">
+    <div>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'store:home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'orders:order_list' %}">My Orders</a>
+        <span>/</span>
+        <span>{{ order.order_number }}</span>
+      </nav>
+      <h1 class="page-title">{{ order.order_number }}</h1>
+      <p class="page-desc">Placed on {{ order.created_at|date:"d F Y \a\t h:i A" }}</p>
+    </div>
+    <span class="status-pill {{ order.status_css_class }}" style="font-size:0.82rem;padding:6px 14px;">{{ order.status }}</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="checkout-layout">
+      <div class="card-panel">
+        <h2 style="font-size:1.25rem;margin-bottom:14px;">Ordered Items</h2>
+
+        {% for item in order.items.all %}
+          <div style="display:grid;grid-template-columns:68px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+            <img src="{{ item.display_image_url }}" alt="{{ item.product_name }}" style="width:68px;height:68px;object-fit:contain;background:var(--bg-img);border:1px solid var(--border);border-radius:4px;padding:3px;" />
+            <div>
+              {% if item.product %}
+                <a href="{{ item.product.get_absolute_url }}" style="font-weight:600;">{{ item.product_name }}</a>
+              {% else %}
+                <strong>{{ item.product_name }}</strong>
+              {% endif %}
+              <p style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">
+                SKU: {{ item.product_sku }} · {{ item.quantity }} × {{ item.unit_price|currency }}
+                {% if item.selected_size %} · Size: {{ item.selected_size }}{% endif %}
+                {% if item.selected_color %} · Colour: {{ item.selected_color }}{% endif %}
+              </p>
+            </div>
+            <strong>{{ item.line_total|currency }}</strong>
+          </div>
+        {% endfor %}
+
+        <div style="margin-top:16px;">
+          <a href="{% url 'orders:order_list' %}" class="text-link">&larr; Back to My Orders</a>
+        </div>
+      </div>
+
+      <aside class="summary-card">
+        <h3>Order Summary</h3>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ order.subtotal|currency }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery Charges</span>
+          <span>{% if order.shipping_cost == 0 %}FREE{% else %}{{ order.shipping_cost|currency }}{% endif %}</span>
+        </div>
+        <div class="summary-total">
+          <span>Total Amount</span>
+          <span>{{ order.total_amount|currency }}</span>
+        </div>
+
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);font-size:0.88rem;display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <strong style="display:block;color:var(--maroon);font-size:0.74rem;text-transform:uppercase;margin-bottom:3px;">Delivery Address</strong>
+            <span style="display:block;font-weight:600;">{{ order.full_name }}</span>
+            <span style="color:var(--text-muted);display:block;">{{ order.full_address }}</span>
+            <span style="color:var(--text-muted);display:block;">{{ order.phone_number }} · {{ order.email }}</span>
+          </div>
+          <div>
+            <strong style="display:block;color:var(--maroon);font-size:0.74rem;text-transform:uppercase;margin-bottom:3px;">Payment</strong>
+            <span>{{ order.get_payment_method_display }} ({{ order.payment_status }})</span>
+          </div>
+          {% if order.notes %}
+            <div>
+              <strong style="display:block;color:var(--maroon);font-size:0.74rem;text-transform:uppercase;margin-bottom:3px;">Notes</strong>
+              <span style="color:var(--text-muted);">{{ order.notes }}</span>
+            </div>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

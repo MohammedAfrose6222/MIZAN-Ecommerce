@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load mizan_tags %}
+{% block title %}{{ product.name }} — MIZAN{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.description|truncatechars:155 }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:20px;">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb" style="margin-bottom:18px;">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <a href="{% url 'store:product_list' %}">Products</a>
+      <span>/</span>
+      <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      <span>/</span>
+      <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="product-detail-grid">
+      <!-- Multiple Product Photographs Gallery -->
+      <div>
+        <div class="gallery-main">
+          <img
+            id="mainProductImage"
+            src="{{ gallery_images.0.url }}"
+            alt="{{ gallery_images.0.alt }}"
+          />
+        </div>
+
+        {% if gallery_images|length > 1 %}
+          <div class="gallery-thumbs" role="group" aria-label="Product photos">
+            {% for img in gallery_images %}
+              <button
+                type="button"
+                class="gallery-thumb {% if forloop.first %}active{% endif %}"
+                data-image-url="{{ img.url }}"
+                data-image-alt="{{ img.alt }}"
+                aria-label="View photo {{ forloop.counter }} of {{ product.name }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                <img src="{{ img.url }}" alt="{{ img.alt }}" />
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Product Details & Purchase Controls -->
+      <div>
+        <a href="{{ product.category.get_absolute_url }}" class="detail-cat">{{ product.category.name }}</a>
+        <h1 class="detail-title">{{ product.name }}</h1>
+
+        <div class="rating-row" style="margin-bottom:8px;">
+          <span class="rating-pill">{{ product.rating }} &#9733;</span>
+          {% if product.rating_count %}
+            <span>{{ product.rating_count }} ratings</span>
+          {% endif %}
+          <span style="color:var(--border-dark);">|</span>
+          <span style="font-size:0.8rem;color:var(--text-muted);">SKU: {{ product.sku }}</span>
+        </div>
+
+        <div class="detail-price-box">
+          <div style="display:flex;align-items:baseline;flex-wrap:wrap;">
+            <span class="detail-price">{{ product.price|currency }}</span>
+            {% if product.compare_at_price and product.compare_at_price > product.price %}
+              <span class="detail-compare">{{ product.compare_at_price|currency }}</span>
+              <span class="detail-off">{{ product.discount_percent }}% off</span>
+            {% endif %}
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Inclusive of all taxes</p>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          {% if not product.in_stock %}
+            <span class="badge badge-danger">Out of Stock</span>
+          {% elif product.is_low_stock %}
+            <span class="badge badge-warning">Only {{ product.stock_quantity }} left in stock</span>
+          {% else %}
+            <span class="badge badge-success">In Stock ({{ product.stock_quantity }} available)</span>
+          {% endif %}
+        </div>
+
+        <p style="color:var(--text);font-size:0.94rem;line-height:1.65;margin-bottom:20px;">
+          {{ product.description }}
+        </p>
+
+        {% if product.in_stock %}
+          <form action="{% url 'orders:cart_add' product.pk %}" method="post">
+            {% csrf_token %}
+
+            {% if product.size_list %}
+              <div class="variant-group">
+                <span class="variant-label">Select Size / Variant</span>
+                <div class="variant-options">
+                  {% for size in product.size_list %}
+                    <label class="variant-pill">
+                      <input type="radio" name="size" value="{{ size }}" {% if forloop.first %}checked{% endif %} />
+                      <span>{{ size }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {% if product.color_list %}
+              <div class="variant-group">
+                <span class="variant-label">Select Colour</span>
+                <div class="variant-options">
+                  {% for color in product.color_list %}
+                    <label class="variant-pill">
+                      <input type="radio" name="color" value="{{ color }}" {% if forloop.first %}checked{% endif %} />
+                      <span>{{ color }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="variant-group">
+              <label for="detailQty" class="variant-label">Quantity</label>
+              <div class="qty-stepper" data-qty-stepper>
+                <button type="button" class="qty-btn" data-qty-dec aria-label="Decrease quantity">−</button>
+                <input
+                  type="number"
+                  id="detailQty"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  max="{{ product.stock_quantity }}"
+                  class="qty-input"
+                />
+                <button type="button" class="qty-btn" data-qty-inc aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <div class="detail-actions">
+              <button type="submit" class="btn btn-primary btn-lg" style="flex:1;min-width:170px;">
+                Add to Cart
+              </button>
+              <button type="submit" name="next" value="checkout" class="btn btn-secondary btn-lg" style="flex:1;min-width:150px;">
+                Buy Now
+              </button>
+            </div>
+          </form>
+        {% else %}
+          <button type="button" class="btn btn-neutral btn-lg btn-block" disabled style="margin-bottom:14px;">
+            Currently Out of Stock
+          </button>
+        {% endif %}
+
+        <!-- Wishlist Button -->
+        <form action="{% url 'store:wishlist_toggle' product.pk %}" method="post" style="margin-bottom:16px;">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <button type="submit" class="btn btn-neutral btn-sm">
+            {% if product.pk in wishlist_product_ids %}
+              &#9829; Saved in Wishlist (Remove)
+            {% else %}
+              &#9825; Add to Wishlist
+            {% endif %}
+          </button>
+        </form>
+
+        {% if product.highlight_list %}
+          <div class="detail-highlights">
+            <h3>Product Details &amp; Specifications</h3>
+            <ul>
+              {% for point in product.highlight_list %}
+                <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <div class="delivery-info-grid">
+          <div class="delivery-info-item">
+            <strong>Cash on Delivery</strong>
+            Pay with cash when your order arrives.
+          </div>
+          <div class="delivery-info-item">
+            <strong>Shipping Charges</strong>
+            Free above {{ free_shipping_threshold|currency }} (otherwise {{ flat_shipping_cost|currency }}).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+      <section style="margin-top:48px;padding-top:32px;border-top:1px solid var(--border);">
+        <div class="section-header">
+          <h2 class="section-title">Related Products</h2>
+          <a href="{{ product.category.get_absolute_url }}" class="view-all-link">More in {{ product.category.name }}</a>
+        </div>
+        <div class="product-grid">
+          {% for rel in related_products %}
+            {% include "includes/product_card.html" with product=rel %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

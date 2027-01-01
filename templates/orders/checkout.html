@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load mizan_tags %}
+{% block title %}Checkout — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <a href="{% url 'orders:cart_detail' %}">Cart</a>
+      <span>/</span>
+      <span>Checkout</span>
+    </nav>
+    <h1 class="page-title">Checkout</h1>
+    <p class="page-desc">Enter your delivery details and confirm your Cash on Delivery order.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form method="post" novalidate data-submit-text="Placing Order...">
+      {% csrf_token %}
+      <div class="checkout-layout">
+        <div class="card-panel">
+          {% if saved_addresses %}
+            <div style="margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border);">
+              <h2 style="font-size:1.15rem;margin-bottom:10px;">Select Saved Address</h2>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+                {% for addr in saved_addresses %}
+                  <button
+                    type="button"
+                    class="saved-address-chip"
+                    data-fill-address
+                    data-full-name="{{ addr.full_name }}"
+                    data-phone="{{ addr.phone_number }}"
+                    data-line1="{{ addr.address_line1 }}"
+                    data-line2="{{ addr.address_line2 }}"
+                    data-city="{{ addr.city }}"
+                    data-state="{{ addr.state }}"
+                    data-postal="{{ addr.postal_code }}"
+                  >
+                    <strong style="display:block;font-size:0.84rem;color:var(--maroon);">{{ addr.label }}{% if addr.is_default %} · Default{% endif %}</strong>
+                    <span style="display:block;font-size:0.84rem;">{{ addr.full_name }}</span>
+                    <span style="display:block;font-size:0.78rem;color:var(--text-muted);">{{ addr.city }}, {{ addr.state }} {{ addr.postal_code }}</span>
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <h2 style="font-size:1.25rem;margin-bottom:16px;">Delivery Address</h2>
+
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label for="{{ form.full_name.id_for_label }}" class="form-label">Full Name</label>
+              {{ form.full_name }}
+              {% for err in form.full_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.phone_number.id_for_label }}" class="form-label">Mobile Number</label>
+              {{ form.phone_number }}
+              {% for err in form.phone_number.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+              {{ form.email }}
+              {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group span-2">
+              <label for="{{ form.address_line1.id_for_label }}" class="form-label">Street Address</label>
+              {{ form.address_line1 }}
+              {% for err in form.address_line1.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group span-2">
+              <label for="{{ form.address_line2.id_for_label }}" class="form-label">Landmark / Apartment (Optional)</label>
+              {{ form.address_line2 }}
+              {% for err in form.address_line2.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.city.id_for_label }}" class="form-label">City</label>
+              {{ form.city }}
+              {% for err in form.city.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.state.id_for_label }}" class="form-label">State</label>
+              {{ form.state }}
+              {% for err in form.state.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.postal_code.id_for_label }}" class="form-label">PIN / Postal Code</label>
+              {{ form.postal_code }}
+              {% for err in form.postal_code.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group span-2">
+              <label for="{{ form.notes.id_for_label }}" class="form-label">Delivery Notes (Optional)</label>
+              {{ form.notes }}
+              {% for err in form.notes.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group span-2">
+              <label class="checkbox-row">
+                {{ form.save_address }}
+                Save this address to my profile
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
+            <h2 style="font-size:1.2rem;margin-bottom:10px;">Payment Option</h2>
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="COD" checked class="form-checkbox" style="margin-top:2px;" />
+              <div>
+                <strong>Cash on Delivery (COD)</strong>
+                <span>Pay when your order arrives. Online payment gateways are disabled in this college project build.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <aside class="summary-card">
+          <h3>Order Summary</h3>
+
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+            {% for item in cart.items %}
+              <div style="display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;">
+                <img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}" style="width:52px;height:52px;object-fit:contain;background:var(--bg-img);border:1px solid var(--border);border-radius:4px;padding:2px;" />
+                <div>
+                  <strong style="display:block;font-size:0.84rem;line-height:1.3;">{{ item.product.name }}</strong>
+                  <span style="font-size:0.76rem;color:var(--text-muted);">
+                    Qty {{ item.quantity }}
+                    {% if item.selected_size %} · {{ item.selected_size }}{% endif %}
+                    {% if item.selected_color %} · {{ item.selected_color }}{% endif %}
+                  </span>
+                </div>
+                <strong style="font-size:0.86rem;">{{ item.line_total|currency }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>{{ cart.subtotal|currency }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery Charges</span>
+            <span>{% if cart.shipping_cost == 0 %}<span style="color:var(--success);font-weight:600;">FREE</span>{% else %}{{ cart.shipping_cost|currency }}{% endif %}</span>
+          </div>
+          <div class="summary-total">
+            <span>Total Payable</span>
+            <span>{{ cart.total|currency }}</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:18px;">
+            Place Order (COD)
+          </button>
+        </aside>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

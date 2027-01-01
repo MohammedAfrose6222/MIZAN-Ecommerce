@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MIZAN — Online Shopping for Fashion, Electronics &amp; More{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Shop clothing, shoes, bags, watches, mobile phones, laptops, headphones, kids wear, and home appliances on MIZAN with Cash on Delivery.{% endblock %}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}{% if css_version %}?v={{ css_version }}{% endif %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="sr-only">Skip to main content</a>
+
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "includes/footer.html" %}
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

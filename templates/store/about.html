@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About Us — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <span>About Us</span>
+    </nav>
+    <h1 class="page-title">About MIZAN</h1>
+    <p class="page-desc">Simple, dependable online shopping built as a full-stack Django project.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);margin-bottom:28px;max-height:380px;">
+      <img src="{% static 'images/banners/about-store.jpg' %}" alt="Inside a retail shopping store" style="width:100%;height:380px;object-fit:cover;" />
+    </div>
+
+    <div class="prose">
+      <h2>Who We Are</h2>
+      <p>MIZAN is a full-stack e-commerce web application developed with Python, Django, HTML, CSS, and JavaScript. Our goal is to offer a clean, straightforward online shopping experience covering everyday categories including clothing, footwear, bags, watches, mobile phones, laptops, headphones, kids wear, home appliances, and electronics.</p>
+
+      <h2>What This Project Includes</h2>
+      <ul>
+        <li>Structured relational database models with Django ORM (Categories, Products, Multiple Product Images, Wishlist, Customer Profiles, Saved Addresses, Cart, Orders, and Order Items).</li>
+        <li>Secure customer authentication using Django's built-in password hashing and session management.</li>
+        <li>Responsive product listing, search, price filtering, sorting, and variant selection (size and colour).</li>
+        <li>Database-transactional Cash on Delivery (COD) checkout with stock validation and live order tracking.</li>
+        <li>Django Admin dashboard configured for managing catalog, stock, customers, and order statuses.</li>
+      </ul>
+
+      <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary">Shop Now</a>
+        <a href="{% url 'store:contact' %}" class="btn btn-secondary">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

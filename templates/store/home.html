@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load static mizan_tags %}
+{% block title %}MIZAN — Online Shopping for Fashion, Electronics &amp; Home Essentials{% endblock %}
+
+{% block content %}
+<!-- Simple Promotional Banner -->
+<section style="padding-bottom:12px;">
+  <div class="container">
+    <div class="hero-banner">
+      <img src="{% static 'images/banners/hero-banner.jpg' %}" alt="MIZAN online shopping fashion and lifestyle store banner" class="hero-banner-img" />
+      <div class="hero-banner-overlay"></div>
+      <div class="hero-banner-content">
+        <span class="hero-kicker">Season Offers</span>
+        <h1>Everyday Essentials,<br />Fair Prices.</h1>
+        <p>Shop clothing, shoes, bags, watches, smartphones, laptops, kids wear, and kitchen appliances with Cash on Delivery across India.</p>
+        <div class="hero-cta-row">
+          <a href="{% url 'store:product_list' %}" class="btn btn-white btn-lg">Shop Now</a>
+          <a href="{% url 'store:category_detail' 'mobile-phones' %}" class="btn btn-outline-white btn-lg">Explore Mobiles</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store Highlights -->
+    <div class="services-strip">
+      <div class="service-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <div>
+          <strong>Free Delivery</strong>
+          <span>On orders above {{ free_shipping_threshold|currency }}</span>
+        </div>
+      </div>
+      <div class="service-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <div>
+          <strong>Cash on Delivery</strong>
+          <span>Pay easily at your doorstep</span>
+        </div>
+      </div>
+      <div class="service-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <div>
+          <strong>Easy Returns</strong>
+          <span>Simple 7-day return policy</span>
+        </div>
+      </div>
+      <div class="service-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>
+          <strong>Secure Accounts</strong>
+          <span>Verified stock &amp; order tracking</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Shop by Category -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-subtitle">Browse all 12 categories — 252 products</p>
+      </div>
+      <a href="{% url 'store:product_list' %}" class="view-all-link">View All Products</a>
+    </div>
+
+    <div class="category-grid">
+      {% for cat in categories %}
+        <a href="{{ cat.get_absolute_url }}" class="category-tile">
+          <div class="category-tile-img">
+            <img src="{{ cat.display_image_url }}" alt="{{ cat.name }}" loading="lazy" />
+          </div>
+          <span class="category-tile-name">{{ cat.name }}</span>
+          <span class="category-tile-count">{{ cat.num_products }} items</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Featured Products</h2>
+        <p class="section-subtitle">Popular picks across fashion and electronics</p>
+      </div>
+      <a href="{% url 'store:product_list' %}?sort=featured" class="view-all-link">View All</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in featured_products %}
+        {% include "includes/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Secondary Electronics Banner -->
+<section class="section">
+  <div class="container">
+    <div class="promo-strip-banner">
+      <img src="{% static 'images/banners/promo-electronics.jpg' %}" alt="Smartphones, laptops, and audio electronics collection" loading="lazy" />
+      <div class="promo-strip-overlay"></div>
+      <div class="promo-strip-content">
+        <h2>Upgrade Your Tech &amp; Home</h2>
+        <p>Compare smartphones, student laptops, wireless headphones, tablets, and practical kitchen appliances.</p>
+        <div class="hero-cta-row">
+          <a href="{% url 'store:category_detail' 'laptops' %}" class="btn btn-white btn-sm">Shop Laptops</a>
+          <a href="{% url 'store:category_detail' 'headphones' %}" class="btn btn-outline-white btn-sm">Shop Headphones</a>
+          <a href="{% url 'store:category_detail' 'home-appliances' %}" class="btn btn-outline-white btn-sm">Home Appliances</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Best Sellers -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Best Sellers</h2>
+        <p class="section-subtitle">Top-rated items ordered by shoppers</p>
+      </div>
+      <a href="{% url 'store:product_list' %}?sort=rating" class="view-all-link">See Top Rated</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in bestsellers %}
+        {% include "includes/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">New Arrivals</h2>
+        <p class="section-subtitle">Recently added to our store catalog</p>
+      </div>
+      <a href="{% url 'store:product_list' %}?sort=newest" class="view-all-link">View All New</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in new_arrivals %}
+        {% include "includes/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Category-wise Product Sections -->
+{% for sec in category_sections %}
+  <section class="section {% if forloop.counter|divisibleby:2 %}section-alt{% endif %}" style="{% if not forloop.counter|divisibleby:2 %}border-top:1px solid var(--border);{% endif %}">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">{{ sec.category.name }}</h2>
+          {% if sec.category.description %}
+            <p class="section-subtitle">{{ sec.category.description }}</p>
+          {% endif %}
+        </div>
+        <a href="{{ sec.category.get_absolute_url }}" class="view-all-link">View All {{ sec.category.name }}</a>
+      </div>
+
+      <div class="product-grid">
+        {% for product in sec.products %}
+          {% include "includes/product_card.html" with product=product %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endfor %}
+
+<!-- Newsletter Bar -->
+<section class="newsletter-section">
+  <div class="container newsletter-inner">
+    <div>
+      <h2>Get Product Updates &amp; Offers</h2>
+      <p>Subscribe with your email to hear about new stock and seasonal price drops.</p>
+    </div>
+    <form action="{% url 'store:newsletter_subscribe' %}" method="post" class="newsletter-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+      {{ newsletter_form.email }}
+      <button type="submit" class="btn btn-primary">Subscribe</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

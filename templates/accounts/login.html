@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Login — MIZAN{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1>Login to MIZAN</h1>
+          <p>Sign in to manage your orders, wishlist, and saved addresses.</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-bottom:14px;">
+              <span>{% for err in form.non_field_errors %}{{ err }}{% endfor %}</span>
+            </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+            {{ form.username }}
+            {% for err in form.username.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+            {{ form.password }}
+            {% for err in form.password.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">Login</button>
+        </form>
+
+        <div class="auth-footer">
+          New to MIZAN? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

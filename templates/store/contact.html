@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <span>Contact Us</span>
+    </nav>
+    <h1 class="page-title">Contact Us</h1>
+    <p class="page-desc">Have a question about an order or product? Send us a message below.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="profile-layout">
+      <div class="card-panel">
+        <h2 style="font-size:1.3rem;margin-bottom:16px;">Customer Support</h2>
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:0.92rem;">
+          <div>
+            <strong style="display:block;color:var(--maroon);font-size:0.78rem;text-transform:uppercase;">Email</strong>
+            {{ support_email }}
+          </div>
+          <div>
+            <strong style="display:block;color:var(--maroon);font-size:0.78rem;text-transform:uppercase;">Phone</strong>
+            {{ support_phone }}
+          </div>
+          <div>
+            <strong style="display:block;color:var(--maroon);font-size:0.78rem;text-transform:uppercase;">Working Hours</strong>
+            Monday – Saturday, 9:30 AM – 6:30 PM IST
+          </div>
+          <div>
+            <strong style="display:block;color:var(--maroon);font-size:0.78rem;text-transform:uppercase;">Address</strong>
+            MG Road Commercial Complex,<br />Pune, Maharashtra 411001
+          </div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h2 style="font-size:1.3rem;margin-bottom:16px;">Send a Message</h2>
+        <form method="post" novalidate data-submit-text="Sending...">
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="{{ form.name.id_for_label }}" class="form-label">Full Name</label>
+              {{ form.name }}
+              {% for err in form.name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+              {{ form.email }}
+              {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group span-2">
+              <label for="{{ form.subject.id_for_label }}" class="form-label">Subject</label>
+              {{ form.subject }}
+              {% for err in form.subject.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="form-group span-2">
+              <label for="{{ form.message.id_for_label }}" class="form-label">Message</label>
+              {{ form.message }}
+              {% for err in form.message.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

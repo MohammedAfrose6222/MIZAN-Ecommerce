@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load mizan_tags %}
+{% block title %}Shopping Cart — MIZAN{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'store:home' %}">Home</a>
+      <span>/</span>
+      <span>Shopping Cart</span>
+    </nav>
+    <h1 class="page-title">Shopping Cart</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if cart.stock_warnings %}
+      {% for warning in cart.stock_warnings %}
+        <div class="alert alert-warning" style="margin-bottom:16px;">
+          <span>{{ warning }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if cart.items %}
+      <div class="cart-layout">
+        <div>
+          {% for item in cart.items %}
+            <article class="cart-item">
+              <a href="{{ item.product.get_absolute_url }}">
+                <img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}" class="cart-item-img" />
+              </a>
+
+              <div>
+                <a href="{{ item.product.category.get_absolute_url }}" class="product-cat">{{ item.product.category.name }}</a>
+                <h2 class="cart-item-title">
+                  <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                </h2>
+                <p class="cart-item-meta">
+                  Price: {{ item.unit_price|currency }}
+                  {% if item.selected_size %} &nbsp;|&nbsp; Size: <strong>{{ item.selected_size }}</strong>{% endif %}
+                  {% if item.selected_color %} &nbsp;|&nbsp; Colour: <strong>{{ item.selected_color }}</strong>{% endif %}
+                  &nbsp;|&nbsp; In stock: {{ item.product.stock_quantity }}
+                </p>
+
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                  <div class="qty-stepper" aria-label="Quantity controls for {{ item.product.name }}">
+                    <form action="{% url 'orders:cart_update' item.product.pk %}" method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="decrement" />
+                      <button type="submit" class="qty-btn" aria-label="Decrease quantity of {{ item.product.name }}">−</button>
+                    </form>
+                    <span class="qty-input" style="display:inline-flex;align-items:center;justify-content:center;">{{ item.quantity }}</span>
+                    <form action="{% url 'orders:cart_update' item.product.pk %}" method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="increment" />
+                      <button type="submit" class="qty-btn" aria-label="Increase quantity of {{ item.product.name }}" {% if item.quantity >= item.product.stock_quantity %}disabled{% endif %}>+</button>
+                    </form>
+                  </div>
+
+                  <form action="{% url 'orders:cart_remove' item.product.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="text-link" style="color:var(--danger);">Remove</button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="cart-item-actions">
+                <span style="font-size:0.74rem;color:var(--text-muted);text-transform:uppercase;">Subtotal</span>
+                <strong style="font-size:1.08rem;">{{ item.line_total|currency }}</strong>
+              </div>
+            </article>
+          {% endfor %}
+
+          <div style="margin-top:16px;">
+            <a href="{% url 'store:product_list' %}" class="text-link">&larr; Continue Shopping</a>
+          </div>
+        </div>
+
+        <aside class="summary-card">
+          <h3>Price Details</h3>
+
+          <div class="summary-row">
+            <span>Items ({{ cart.item_count }})</span>
+            <span>{{ cart.subtotal|currency }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery Charges</span>
+            <span>
+              {% if cart.shipping_cost == 0 %}
+                <span style="color:var(--success);font-weight:600;">FREE</span>
+              {% else %}
+                {{ cart.shipping_cost|currency }}
+              {% endif %}
+            </span>
+          </div>
+
+          {% if cart.free_shipping_remaining > 0 %}
+            <p style="font-size:0.8rem;color:var(--maroon);margin:10px 0;padding:8px 10px;background:var(--maroon-light);border-radius:var(--radius-sm);">
+              Add {{ cart.free_shipping_remaining|currency }} more to get FREE delivery.
+            </p>
+          {% endif %}
+
+          <div class="summary-total">
+            <span>Total Amount</span>
+            <span>{{ cart.total|currency }}</span>
+          </div>
+
+          <p style="font-size:0.8rem;color:var(--text-muted);margin:12px 0 18px;">
+            Cash on Delivery available at checkout.
+          </p>
+
+          <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-lg btn-block">Proceed to Checkout</a>
+        </aside>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>Your Cart is Empty</h2>
+        <p>Looks like you have not added any items to your cart yet.</p>
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">Start Shopping</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

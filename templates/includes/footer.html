@@ -1,0 +1,56 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="{% url 'store:home' %}" class="footer-brand-name">MIZAN</a>
+        <p>Your everyday online shopping destination for clothing, footwear, bags, watches, smartphones, laptops, and home appliances.</p>
+        <p style="margin-top:10px;color:#FFFFFF;font-size:0.84rem;">
+          {{ support_email }} &nbsp;|&nbsp; {{ support_phone }}
+        </p>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Categories</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'store:category_detail' 'mens-clothing' %}">Men's Clothing</a></li>
+          <li><a href="{% url 'store:category_detail' 'womens-clothing' %}">Women's Clothing</a></li>
+          <li><a href="{% url 'store:category_detail' 'shoes' %}">Shoes</a></li>
+          <li><a href="{% url 'store:category_detail' 'mobile-phones' %}">Mobile Phones</a></li>
+          <li><a href="{% url 'store:category_detail' 'laptops' %}">Laptops</a></li>
+          <li><a href="{% url 'store:category_detail' 'home-appliances' %}">Home Appliances</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">My Account</h3>
+        <ul class="footer-links">
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
+            <li><a href="{% url 'orders:order_list' %}">My Orders</a></li>
+            <li><a href="{% url 'accounts:address_add' %}">Saved Addresses</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Login</a></li>
+            <li><a href="{% url 'accounts:register' %}">Register</a></li>
+          {% endif %}
+          <li><a href="{% url 'store:wishlist' %}">Wishlist</a></li>
+          <li><a href="{% url 'orders:cart_detail' %}">Shopping Cart</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Information</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'store:about' %}">About Us</a></li>
+          <li><a href="{% url 'store:contact' %}">Contact Us</a></li>
+          <li><a href="{% url 'store:privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'store:terms' %}">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} MIZAN. All rights reserved.</span>
+      <span>Cash on Delivery available &nbsp;|&nbsp; Built as a Full-Stack Django Project</span>
+    </div>
+  </div>
+</footer>
