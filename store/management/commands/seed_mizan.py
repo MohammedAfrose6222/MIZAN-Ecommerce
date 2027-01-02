@@ -107,6 +107,10 @@ class Command(BaseCommand):
                 sku = p["sku"]
                 sku_key = sku.lower()
                 primary_img = f"images/products/{sku_key}.jpg"
+                if not (static_root / primary_img).is_file():
+                    self.stdout.write(
+                        self.style.WARNING(f"Warning: static image missing on disk: static/{primary_img}")
+                    )
 
                 product, created = Product.objects.update_or_create(
                     sku=sku,

@@ -9,6 +9,41 @@ from django.urls import reverse
 from django.utils.text import slugify
 
 
+def resolve_image_url(image_field, image_static_path: str) -> str:
+    """Resolve a persistent image URL for local dev and Render production.
+
+    Priority:
+    1. External HTTPS/HTTP URL stored in image_static_path.
+    2. Uploaded MEDIA file (only when DEBUG=True and the file exists on disk,
+       because Render Free does not persist or serve local MEDIA_ROOT).
+    3. Local static/ image served reliably by WhiteNoise (with safe fallback).
+    """
+    static_path = (image_static_path or "").strip().replace("\\", "/")
+
+    # External stable URL in image_static_path
+    if static_path.startswith(("http://", "https://")):
+        return static_path
+
+    # Uploaded media file (local dev or when explicitly served)
+    if image_field and getattr(settings, "DEBUG", False):
+        try:
+            if image_field.storage.exists(image_field.name):
+                return image_field.url
+        except (ValueError, OSError):
+            pass
+
+    # Local static/ asset served by WhiteNoise (persists across Render deploys)
+    if static_path:
+        if static_path.startswith("/"):
+            return static_path
+        try:
+            return static(static_path)
+        except ValueError:
+            pass
+
+    return static("images/placeholder.svg")
+
+
 class Category(models.Model):
     """Product category supporting optional parent-child hierarchy."""
 
@@ -52,15 +87,7 @@ class Category(models.Model):
 
     @property
     def display_image_url(self) -> str:
-        if self.image:
-            try:
-                if self.image.storage.exists(self.image.name):
-                    return self.image.url
-            except (ValueError, OSError):
-                pass
-        if self.image_static_path:
-            return static(self.image_static_path)
-        return static("images/placeholder.svg")
+        return resolve_image_url(self.image, self.image_static_path)
 
     @property
     def active_product_count(self) -> int:
@@ -164,15 +191,7 @@ class Product(models.Model):
 
     @property
     def display_image_url(self) -> str:
-        if self.image:
-            try:
-                if self.image.storage.exists(self.image.name):
-                    return self.image.url
-            except (ValueError, OSError):
-                pass
-        if self.image_static_path:
-            return static(self.image_static_path)
-        return static("images/placeholder.svg")
+        return resolve_image_url(self.image, self.image_static_path)
 
     @property
     def gallery_images(self) -> list[dict]:
@@ -233,15 +252,7 @@ class ProductImage(models.Model):
 
     @property
     def display_image_url(self) -> str:
-        if self.image:
-            try:
-                if self.image.storage.exists(self.image.name):
-                    return self.image.url
-            except (ValueError, OSError):
-                pass
-        if self.image_static_path:
-            return static(self.image_static_path)
-        return static("images/placeholder.svg")
+        return resolve_image_url(self.image, self.image_static_path)
 
     def __str__(self) -> str:
         return f"{self.product.name} — Image {self.display_order + 1}"

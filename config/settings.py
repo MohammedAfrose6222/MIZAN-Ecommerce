@@ -181,6 +181,11 @@ STORAGES = {
     },
 }
 
+# Ensure WhiteNoise serves static/ product images even if manifest entries are
+# missing or a manual Render build command skipped collectstatic.
+WHITENOISE_MANIFEST_STRICT = False
+WHITENOISE_USE_FINDERS = True
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------------------------------------------------------------------------
