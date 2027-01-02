@@ -106,6 +106,7 @@ def home(request):
 
     context = {
         "categories": categories,
+        "total_product_count": active_products.count(),
         "featured_products": featured_products,
         "bestsellers": bestsellers,
         "new_arrivals": new_arrivals,

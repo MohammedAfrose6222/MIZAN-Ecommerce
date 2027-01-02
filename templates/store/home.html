@@ -60,7 +60,7 @@
     <div class="section-header">
       <div>
         <h2 class="section-title">Shop by Category</h2>
-        <p class="section-subtitle">Browse all 12 categories — 252 products</p>
+        <p class="section-subtitle">Browse all {{ categories|length }} categories — {{ total_product_count }} products</p>
       </div>
       <a href="{% url 'store:product_list' %}" class="view-all-link">View All Products</a>
     </div>
